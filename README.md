@@ -18,3 +18,11 @@ The output is rough and needs further work in upcoming versions:
 - **Single-pass limitation:** Capturing a single depth frame from one angle misses side geometry and leaves noisy borders.
 
 Smoothing, outlier/spike removal, and cleaner mesh filtering are planned for the next versions.
+
+## License
+
+Free for personal, educational, and non-commercial use. Commercial use requires a prior written agreement with the author, including a negotiated share of revenue or profit.
+
+Full terms: [LICENSE](LICENSE).
+
+Commercial licensing inquiries: [Telegram](https://t.me/dimanytk) or [Twitter/X](https://x.com/dimanytk) — @dimanytk.
