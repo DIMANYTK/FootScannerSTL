@@ -1,0 +1,7 @@
+/Vendor/
+/build/
+/Payload/
+/*.ipa
+/FootScannerSTL.xcodeproj/
+/Info.plist
+/build.log

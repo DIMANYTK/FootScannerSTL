@@ -1,17 +1,39 @@
 name: FootScannerSTL
 options:
   bundleIdPrefix: com.dimanytk
+packages:
+  StandardCyborg:
+    # Local, pinned source checkout by GitHub Actions. Upstream C++ targets use
+    # SwiftPM unsafe flags, which cannot be consumed as a versioned remote target.
+    path: Vendor/StandardCyborgCocoa
 targets:
   FootScannerSTL:
     type: application
     platform: iOS
-    deploymentTarget: "15.0"
+    deploymentTarget: "16.0"
     sources:
       - FootScannerApp.swift
+      - FusionScanner.swift
+      - PlantarSurface.swift
+      - CropEditor.swift
+    dependencies:
+      - package: StandardCyborg
+        product: StandardCyborgFusion
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dimanytk.FootScannerSTL.beta
+        SWIFT_VERSION: 5.0
+        MARKETING_VERSION: 0.2.0
+        CURRENT_PROJECT_VERSION: 1
     info:
       path: Info.plist
       properties:
+        CFBundleDisplayName: "FootScanner Beta"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
-        NSCameraUsageDescription: "Нужен доступ к TrueDepth камере для 3D-сканирования стопы"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: "Нужен доступ к TrueDepth камере для 3D-сканирования подошвы."
         UIRequiredDeviceCapabilities:
           - arm64

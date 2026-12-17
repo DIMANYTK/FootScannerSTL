@@ -1,41 +1,82 @@
-name: Build Unsigned IPA
+name: Build Beta (Untested)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [beta]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: footscanner-beta-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
-      - name: Checkout code
+      - name: Checkout app
         uses: actions/checkout@v4
+
+      - name: Checkout pinned StandardCyborgFusion (MIT)
+        uses: actions/checkout@v4
+        with:
+          repository: StandardCyborg/StandardCyborgCocoa
+          ref: 8c3bc698944ec41edaa6f627db15a6573e8e2af2
+          path: Vendor/StandardCyborgCocoa
+          submodules: recursive
+          persist-credentials: false
 
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Check surface geometry and STL writer
+        run: |
+          swiftc PlantarSurface.swift Tests/SurfaceTests.swift -o /tmp/foot-surface-tests
+          /tmp/foot-surface-tests
+
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build unsigned app
+      - name: Build unsigned beta app
         run: |
+          set -o pipefail
           xcodebuild \
             -project FootScannerSTL.xcodeproj \
             -scheme FootScannerSTL \
             -configuration Release \
-            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" | tee build.log
 
-      - name: Package IPA
+      - name: Package unsigned beta IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
-          zip -r FootScanner.ipa Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          app=$(find Payload -maxdepth 1 -name '*.app' -type d | head -n 1)
+          test -n "$app"
+          mkdir -p "$app/ThirdPartyLicenses"
+          cp Vendor/StandardCyborgCocoa/LICENSE "$app/ThirdPartyLicenses/StandardCyborgCocoa-LICENSE.txt"
+          stamp=$(TZ=Europe/Moscow date +%Y-%m-%d_%H%M)
+          ipa="FootScanner_v0.2.0_BETA_UNTESTED_${stamp}.ipa"
+          zip -qr "$ipa" Payload
+          echo "IPA=$ipa" >> "$GITHUB_ENV"
 
-      - name: Upload IPA artifact
+      - name: Upload beta IPA
         uses: actions/upload-artifact@v4
         with:
-          name: FootScanner-IPA
-          path: FootScanner.ipa
+          name: FootScanner-v0.2.0-BETA-UNTESTED-${{ github.run_number }}
+          path: ${{ env.IPA }}
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-build-log-${{ github.run_number }}
+          path: build.log
+          if-no-files-found: ignore
