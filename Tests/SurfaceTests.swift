@@ -4,6 +4,13 @@ import simd
 @main
 struct SurfaceTests {
     static func main() throws {
+        // Verify the axis mapping for SDK camera orientations in both Z signs.
+        for sign in [Float(1), Float(-1)] {
+            let raw = [SIMD3<Float>(0.01, 0.02, sign*0.2), SIMD3<Float>(0.02, 0.03, sign*0.21), SIMD3<Float>(0, 0, -sign*0.2)]
+            let mapped = PlantarScan.cameraPointsToPlantar(raw, maxMm: 500)
+            precondition(mapped.count == 2)
+            precondition(abs(mapped[0].y - 200) < 0.01 && abs(mapped[0].z + sign*20) < 0.01)
+        }
         // A near plantar layer and a farther stray layer (a table/stool).
         var points: [SIMD3<Float>] = []
         for z in -30...30 {

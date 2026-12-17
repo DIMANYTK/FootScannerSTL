@@ -28,6 +28,26 @@ struct PlantarScan: Identifiable {
         self.points = points; self.bounds = bounds
         self.submitted = submitted; self.accepted = accepted; self.rejected = rejected
     }
+
+    /// The model's first camera frame is the reference. Upstream camera
+    /// orientation matrices may reverse Z for a sensor format. Determine the
+    /// single forward direction of the whole scan rather than taking abs(z)
+    /// independently, which could mirror invalid geometry into the model.
+    static func cameraPointsToPlantar(_ points: [SIMD3<Float>], maxMm: Float) -> [SIMD3<Float>] {
+        var positive = 0, negative = 0
+        for p in points where p.z.isFinite && abs(p.z) >= 0.045 && abs(p.z) <= (maxMm+10)/1000 {
+            if p.z > 0 { positive += 1 } else { negative += 1 }
+        }
+        let sign: Float = positive >= negative ? 1 : -1
+        return points.compactMap { p in
+            // Proper rigid rotation: the XZ plane is the camera image plane,
+            // and +Y is the distance away from the camera under the foot.
+            let q = SIMD3(p.x, sign*p.z, -sign*p.y) * 1000
+            guard q.x.isFinite, q.y.isFinite, q.z.isFinite,
+                  q.y >= 45, q.y <= maxMm+10, abs(q.x) < 800, abs(q.z) < 800 else { return nil }
+            return q
+        }
+    }
 }
 
 /// A tapered, symmetric plantar silhouette. It never warps the actual scan;

@@ -315,13 +315,9 @@ final class FusionScanner: NSObject, ObservableObject, AVCaptureDataOutputSynchr
                 let x = raw.loadUnaligned(fromByteOffset: at, as: Float.self)
                 let y = raw.loadUnaligned(fromByteOffset: at + 4, as: Float.self)
                 let z = raw.loadUnaligned(fromByteOffset: at + 8, as: Float.self)
-                // Fusion's first-frame camera coordinates: +Z faces the camera.
-                // Rotate them into XZ (sole plane), +Y away from the floor/camera.
-                let p = SIMD3<Float>(x, -z, y) * 1000
-                if p.x.isFinite && p.y.isFinite && p.z.isFinite && p.y >= 45 && p.y <= maxMm + 10
-                    && abs(p.x) < 800 && abs(p.z) < 800 { result.append(p) }
+                if x.isFinite && y.isFinite && z.isFinite { result.append(SIMD3(x, y, z)) }
             }
         }
-        return result
+        return PlantarScan.cameraPointsToPlantar(result, maxMm: maxMm)
     }
 }
