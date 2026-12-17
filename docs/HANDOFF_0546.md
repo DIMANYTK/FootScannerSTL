@@ -47,7 +47,7 @@
 
 [StandardCyborgCocoa / StandardCyborgFusion](https://github.com/StandardCyborg/StandardCyborgCocoa), MIT. Зафиксирован upstream commit `8c3bc698944ec41edaa6f627db15a6573e8e2af2`. Он содержит C++/Metal, ICP, surfel fusion, коррекцию объектива и готовую обработку TrueDepth. Основной интерфейс: `SCReconstructionManager`, `SCPointCloud`, `accumulate(depthBuffer:colorBuffer:calibrationData:)`, `finalize`, `buildPointCloud`, `reset`. SDK ожидает синхронизированные RGB + depth и калибровочные данные. Подключать пакет локальным путём `Vendor/StandardCyborgCocoa`: в upstream есть SwiftPM unsafe flags. Сборка приложения — Swift 5, upstream Swift tools 6.0; iOS 16+. Оригинальная лицензия включается в IPA, не подменять её лицензией приложения.
 
-Не заменять встроенный ICP произвольным самописным алгоритмом без сравнения. Если неподвижный фон мешает совмещению стопы, исследовать ограничение ROI и отсечку до fusion. Fisher/Face ID не гарантирует метрическую точность скана; калибровка и физические тесты обязательны.
+Не заменять встроенный ICP произвольным самописным алгоритмом без сравнения. Если неподвижный фон мешает совмещению стопы, исследовать ограничение ROI и отсечку до fusion. Face ID не гарантирует метрическую точность скана; калибровка и физические тесты обязательны.
 
 ## Что уже подтверждено и что ещё нужно проверить
 
